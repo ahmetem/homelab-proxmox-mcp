@@ -20,7 +20,9 @@ import sys
 from proxmox_mcp.mcp_instance import mcp
 
 # Importing the tools package registers every @mcp.tool decorator with `mcp`.
-from proxmox_mcp import tools  # noqa: F401
+from proxmox_mcp import tools, toolsets  # noqa: F401
+
+toolsets.slim_schemas(mcp)
 
 
 TOOLS = [

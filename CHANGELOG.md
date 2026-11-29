@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `PROXMOX_MCP_TOOLSETS` registers only the tool sets a session needs (`read`, `inspect`, `guests`, `backup`, `storage`, `exec`, a comma list, or `all`, the default, so
+  nothing changes unless it is set). Every registered tool puts its schema in every request of the client session: all 52 tools cost 20,114 tokens (Qwen tokenizer,
+  compact JSON), `read` alone 5,395 and `read,inspect` 7,060. An unknown set name is an error, not a silent fallback; the destructive sets are simply not registered
+  unless named. `proxmox_mcp/toolsets.py`, `tests/test_toolsets.py`.
+- The cosmetic `title` the schema generator adds to every argument ("Disk Gb", ...) is removed from the published tool schemas (about 10% of their text; validation
+  is unchanged).
+
 ### Fixed
 - Three tool-input JSON-schema `pattern`s used regex escapes that llama.cpp's JSON-schema-to-GBNF converter copies verbatim into a grammar its parser then
   rejects (ggml-org/llama.cpp#27580), so a client on such a build got "failed to parse grammar" (HTTP 400) for the WHOLE request, not just the one tool:
