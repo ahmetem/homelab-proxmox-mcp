@@ -32,7 +32,7 @@ _STORAGE_ID = r"^[A-Za-z][A-Za-z0-9_.-]*$"
 _BRIDGE = r"^[A-Za-z][A-Za-z0-9_.-]*$"
 _HOSTNAME = r"^[A-Za-z0-9][A-Za-z0-9.-]*$"
 # volid like 'local:iso/debian-12.iso' or 'local:vztmpl/debian-12.tar.zst'
-_VOLID = r"^[A-Za-z0-9][A-Za-z0-9_.-]*:[A-Za-z0-9][\w./+-]*$"
+_VOLID = r"^[A-Za-z0-9][A-Za-z0-9_.-]*:[A-Za-z0-9][A-Za-z0-9_./+-]*$"
 # IPv4 with real 0-255 octets (so '999.1.1.1' is rejected, not just malformed).
 _OCTET = r"(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])"
 _IPV4 = r"^" + _OCTET + r"(?:\." + _OCTET + r"){3}$"

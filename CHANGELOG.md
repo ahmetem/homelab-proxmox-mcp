@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- Three tool-input JSON-schema `pattern`s used regex escapes that llama.cpp's JSON-schema-to-GBNF converter copies verbatim into a grammar its parser then
+  rejects (ggml-org/llama.cpp#27580), so a client on such a build got "failed to parse grammar" (HTTP 400) for the WHOLE request, not just the one tool:
+  `ostemplate` (`proxmox_create_container`) and `iso` (`proxmox_create_vm`) had `\w` inside a character class, and `path` (`proxmox_vm_read_file`) had `\s`.
+  They are now spelled out (`[A-Za-z0-9_./+-]`, `[^\x00\t\n\r\x0b\x0c ]`) and accept the same strings. `tests/test_schema_grammar_compat.py` fails if any
+  published schema pattern puts `\w \d \s` (or `\f \v`) inside a character class.
+
 ## [1.9.3] - 2026-10-17
 
 ### Security
