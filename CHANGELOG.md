@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `docs/testing-with-a-nested-cluster.md`: how to build a three-node nested Proxmox cluster on an isolated network and drive every tool set against it, with the pitfalls and the expected refusals.
 - `PROXMOX_MCP_TOOLSETS` registers only the tool sets a session needs (`read`, `inspect`, `guests`, `backup`, `storage`, `exec`, a comma list, or `all`, the default, so
   nothing changes unless it is set). Every registered tool puts its schema in every request of the client session: all 52 tools cost 20,114 tokens (Qwen tokenizer,
   compact JSON), `read` alone 5,395 and `read,inspect` 7,060. An unknown set name is an error, not a silent fallback; the destructive sets are simply not registered
