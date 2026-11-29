@@ -88,7 +88,9 @@ async def _via_api(params: DiskPrepareInput) -> tuple[Optional[str], Optional[Ex
             payload["uuid"] = params.uuid
         endpoint = f"/nodes/{params.node}/disks/initgpt"
     try:
-        task_id = await http_client.put(endpoint, data=payload)
+        # PVE: wipedisk is PUT (pvesh set), initgpt is POST (pvesh create)
+        send = http_client.put if params.action == "wipe" else http_client.post
+        task_id = await send(endpoint, data=payload)
     except Exception as exc:
         return None, exc
     verb = "Wipe" if params.action == "wipe" else "GPT init"
