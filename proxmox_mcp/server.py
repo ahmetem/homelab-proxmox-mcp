@@ -107,7 +107,17 @@ def main() -> None:
         for t in TOOLS:
             print(f"  - {t}")
         sys.exit(0)
-    mcp.run()
+    from proxmox_mcp import http_transport
+    try:
+        use_http = http_transport.transport_name() == "http"
+        settings = http_transport.load_settings() if use_http else None
+    except http_transport.HttpConfigError as exc:   # refuse to start rather than fall back to something looser
+        print(f"proxmox_mcp: {exc}", file=sys.stderr)
+        sys.exit(2)
+    if use_http:
+        http_transport.serve(mcp, settings)
+    else:
+        mcp.run()
 
 
 if __name__ == "__main__":

@@ -15,6 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The cosmetic `title` the schema generator adds to every argument ("Disk Gb", ...) is removed from the published tool schemas (about 10% of their text; validation
   is unchanged).
 
+- Optional streamable-HTTP transport for clients that reach servers by URL (an agent gateway, Open WebUI): `PROXMOX_MCP_TRANSPORT=http` with
+  `PROXMOX_MCP_HTTP_HOST` (one specific address; wildcards refused), `PROXMOX_MCP_HTTP_PORT` and a key of at least 32 characters in `PROXMOX_MCP_HTTP_KEY_FILE`
+  (mode 0600 or tighter, else refused) or `PROXMOX_MCP_HTTP_KEY`. Every request needs `Authorization: Bearer <key>` (constant-time compare), the Host header must be
+  one the operator named (DNS-rebinding guard), at most 64 sessions and 1 MiB per request. stdio stays the default and is unchanged. Tested on `mcp` 1.26.0 and 2.3.0
+  with a real round trip through uvicorn. `proxmox_mcp/http_transport.py`, `tests/test_http_transport.py`.
+
 ### Fixed
 - Three tool-input JSON-schema `pattern`s used regex escapes that llama.cpp's JSON-schema-to-GBNF converter copies verbatim into a grammar its parser then
   rejects (ggml-org/llama.cpp#27580), so a client on such a build got "failed to parse grammar" (HTTP 400) for the WHOLE request, not just the one tool:
