@@ -35,7 +35,7 @@ from proxmox_mcp.redact import redact
 MAX_OUTPUT_BYTES = 1_048_576
 
 # Audit log next to the package root
-_AUDIT_PATH = Path(__file__).resolve().parent.parent / "_host_ssh_audit.log"
+_AUDIT_PATH = config.state_dir() / "_host_ssh_audit.log"
 
 
 # Same regex set as vm_ssh.py — patterns that look destructive enough to
