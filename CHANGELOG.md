@@ -5,6 +5,30 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- `docs/testing-with-a-nested-cluster.md`: how to build a three-node nested Proxmox cluster on an isolated network and drive every tool set against it, with the pitfalls and the expected refusals.
+- `PROXMOX_MCP_TOOLSETS` registers only the tool sets a session needs (`read`, `inspect`, `guests`, `backup`, `storage`, `exec`, a comma list, or `all`, the default, so
+  nothing changes unless it is set). Every registered tool puts its schema in every request of the client session: all 52 tools cost 20,114 tokens (Qwen tokenizer,
+  compact JSON), `read` alone 5,395 and `read,inspect` 7,060. An unknown set name is an error, not a silent fallback; the destructive sets are simply not registered
+  unless named. `proxmox_mcp/toolsets.py`, `tests/test_toolsets.py`.
+- The cosmetic `title` the schema generator adds to every argument ("Disk Gb", ...) is removed from the published tool schemas (about 10% of their text; validation
+  is unchanged).
+
+- Optional streamable-HTTP transport for clients that reach servers by URL (an agent gateway, Open WebUI): `PROXMOX_MCP_TRANSPORT=http` with
+  `PROXMOX_MCP_HTTP_HOST` (one specific address; wildcards refused), `PROXMOX_MCP_HTTP_PORT` and a key of at least 32 characters in `PROXMOX_MCP_HTTP_KEY_FILE`
+  (mode 0600 or tighter, else refused) or `PROXMOX_MCP_HTTP_KEY`. Every request needs `Authorization: Bearer <key>` (constant-time compare), the Host header must be
+  one the operator named (DNS-rebinding guard), at most 64 sessions and 1 MiB per request. stdio stays the default and is unchanged. Tested on `mcp` 1.26.0 and 2.3.0
+  with a real round trip through uvicorn. `proxmox_mcp/http_transport.py`, `tests/test_http_transport.py`.
+
+### Fixed
+- Three tool-input JSON-schema `pattern`s used regex escapes that llama.cpp's JSON-schema-to-GBNF converter copies verbatim into a grammar its parser then
+  rejects (ggml-org/llama.cpp#27580), so a client on such a build got "failed to parse grammar" (HTTP 400) for the WHOLE request, not just the one tool:
+  `ostemplate` (`proxmox_create_container`) and `iso` (`proxmox_create_vm`) had `\w` inside a character class, and `path` (`proxmox_vm_read_file`) had `\s`.
+  They are now spelled out (`[A-Za-z0-9_./+-]`, `[^\x00\t\n\r\x0b\x0c ]`) and accept the same strings. `tests/test_schema_grammar_compat.py` fails if any
+  published schema pattern puts `\w \d \s` (or `\f \v`) inside a character class.
+
 ## [1.9.3] - 2026-10-17
 
 ### Security

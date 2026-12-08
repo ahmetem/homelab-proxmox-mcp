@@ -489,3 +489,32 @@ Issue ve PR'lara açık. Bir araç eklersen lütfen:
 
 [GNU General Public License v3.0](./LICENSE) — tam metin için `LICENSE`
 dosyasına bak.
+
+## HTTP üzerinden çalıştırma ve araç seçimi (opsiyonel)
+
+Varsayılan olarak sunucu stdio üzerinden konuşur ve tüm araçları kaydeder.
+İsteğe bağlı ayarlar:
+
+- `PROXMOX_MCP_TOOLSETS=read` (veya `read,inspect`, `guests`, `backup`,
+  `storage`, `exec`, `all`): yalnızca bu araç gruplarını kaydeder. Kaydedilen
+  her araç, istemci oturumunun her isteğine şemasını ekler: 52 araç yaklaşık
+  20.000 token, `read` (24 araç) yaklaşık 5.400 token tutar. Yanlış bir ad
+  verilirse hata döner.
+- `PROXMOX_MCP_TRANSPORT=http`, `PROXMOX_MCP_HTTP_HOST=<tek bir adres>`,
+  `PROXMOX_MCP_HTTP_PORT` (8765) ve `PROXMOX_MCP_HTTP_KEY_FILE=<32+ karakterlik
+  anahtarın bulunduğu 0600 dosya>`: MCP'yi `http://<host>:<port>/mcp`
+  adresinde sunar; URL ile bağlanan istemciler için. Her istekte bearer
+  anahtarı gerekir. Burada TLS yoktur; bu yüzden sunucuyu yalnızca istemcinin
+  erişebildiği bir ağa bağla ve paylaşılan bir sunucuda yalnızca `read`
+  kaydet. Tüm ayarlar için `proxmox_mcp/http_transport.py` dosyasına bak.
+  - `PROXMOX_MCP_HTTP_KEY=<anahtar>` de çalışır, ama bu durumda anahtar süreç
+    ortamında görünür; dosyayı tercih et.
+  - `PROXMOX_MCP_HTTP_ALLOWED_HOSTS=ad:port,...`, `<host>:<port>` dışında kabul
+    edilecek ek `Host` başlık değerlerini tanımlar.
+- `PROXMOX_MCP_STATE_DIR=<yazılabilir dizin>`: exec denetim günlükleri ve
+  `vm_ssh_hosts.json` bu dizinde tutulur. Varsayılan, paketin yanındaki dizindir;
+  birçok pip kurulumunda bu dizin salt okunurdur ve denetim yazımı hata
+  fırlatmaz. Bu yüzden kurulu her dağıtımda bunu ayarla.
+
+Yıkıcı araç setlerini güvenle test etmek için bkz.
+[docs/testing-with-a-nested-cluster.md](docs/testing-with-a-nested-cluster.md).

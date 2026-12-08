@@ -25,7 +25,7 @@ _READ_ONLY = {"readOnlyHint": True, "destructiveHint": False,
               "idempotentHint": True, "openWorldHint": True}
 
 _DATASET_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:/-]*$")
-_UPID_RE = re.compile(r"^UPID:[A-Za-z0-9._:-]+$")
+_UPID_RE = re.compile(r"^UPID:[A-Za-z0-9._:@!-]+$")  # real UPIDs end in the user, e.g. root@pam or root@pam!tokenid
 _TYPEFILTER_RE = re.compile(r"^[a-z_]+$")
 
 

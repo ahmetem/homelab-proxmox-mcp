@@ -77,7 +77,7 @@ class VmReadFileInput(BaseModel):
         ...,
         description="Absolute file path on the VM (e.g. '/etc/os-release').",
         min_length=1, max_length=512,
-        pattern=r"^/[^\x00\s]*$",
+        pattern=r"^/[^\x00\t\n\r\x0b\x0c ]*$",
     )
     max_bytes: int = Field(
         default=65536,

@@ -541,3 +541,15 @@ Issues and PRs welcome. If you add a tool, please:
 
 [GNU General Public License v3.0](./LICENSE) — see the `LICENSE` file for the
 full text.
+
+## Running over HTTP, and choosing tools (optional)
+By default the server speaks stdio and registers all tools. Optional settings:
+
+- `PROXMOX_MCP_TOOLSETS=read` (or `read,inspect`, `guests`, `backup`, `storage`, `exec`, `all`): register only those sets. Every registered tool adds its schema to every request of the client session: all 52 tools are about 20,000 tokens, `read` (24 tools) about 5,400. A typo is an error.
+- `PROXMOX_MCP_TRANSPORT=http` with `PROXMOX_MCP_HTTP_HOST=<one address>`, `PROXMOX_MCP_HTTP_PORT` (8765) and `PROXMOX_MCP_HTTP_KEY_FILE=<0600 file with a 32+ character key>`: serve MCP at `http://<host>:<port>/mcp` for clients that connect by URL. Bearer key required on every request; no TLS here, so bind to a network only the client can reach and register only `read` on anything shared.
+  - `PROXMOX_MCP_HTTP_KEY=<key>` also works, but the key is then visible in the process environment; prefer the file.
+  - `PROXMOX_MCP_HTTP_ALLOWED_HOSTS=name:port,...` accepts extra `Host` header values besides `<host>:<port>`.
+  - See `proxmox_mcp/http_transport.py` for every setting.
+- `PROXMOX_MCP_STATE_DIR=<writable dir>`: where the exec audit logs and `vm_ssh_hosts.json` live (default: next to the package, which is read-only for many pip installs; the audit append never raises, so set this for any installed deployment).
+
+To test the destructive tool sets safely, see [docs/testing-with-a-nested-cluster.md](docs/testing-with-a-nested-cluster.md).

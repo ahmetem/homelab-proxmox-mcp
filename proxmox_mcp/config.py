@@ -26,6 +26,14 @@ PROXMOX_SSH_KNOWN_HOSTS = os.getenv("PROXMOX_SSH_KNOWN_HOSTS", "").strip()
 PROXMOX_SSH_TIMEOUT = float(os.getenv("PROXMOX_SSH_TIMEOUT", "30"))
 
 
+def state_dir():
+    """Where the exec audit logs and vm_ssh_hosts.json live. PROXMOX_MCP_STATE_DIR if set, else the directory above the package (the repo checkout;
+    for a pip install that is site-packages, which is often read-only, so set the variable there)."""
+    from pathlib import Path
+    raw = os.getenv("PROXMOX_MCP_STATE_DIR", "").strip()
+    return Path(raw).expanduser() if raw else Path(__file__).resolve().parent.parent
+
+
 def ssh_available() -> bool:
     """True if at least one auth method (key or password) is configured."""
     return bool(PROXMOX_SSH_KEY_PATH) or bool(PROXMOX_SSH_PASSWORD)

@@ -45,10 +45,10 @@ from proxmox_mcp.redact import redact
 MAX_OUTPUT_BYTES = 1_048_576
 
 # Default registry location: next to .env (repo root)
-_REGISTRY_PATH = Path(__file__).resolve().parent.parent / "vm_ssh_hosts.json"
+_REGISTRY_PATH = config.state_dir() / "vm_ssh_hosts.json"
 
 # Audit log: same directory as registry
-_AUDIT_PATH = Path(__file__).resolve().parent.parent / "_vm_ssh_audit.log"
+_AUDIT_PATH = config.state_dir() / "_vm_ssh_audit.log"
 
 
 # Patterns that look destructive enough to require explicit ack.
